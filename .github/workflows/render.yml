@@ -1,0 +1,51 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      part: {description: 'part id e.g. part01', default: 'part01'}
+      total_frames: {default: '1319'}
+      chunks: {default: '20'}
+      samples: {default: '16'}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json,math
+          T=int("${{ inputs.total_frames }}");C=int("${{ inputs.chunks }}");n=math.ceil(T/C)
+          print("matrix="+json.dumps({"include":[{"i":i,"f0":i*n+1,"f1":min(T,(i+1)*n)} for i in range(C) if i*n<T]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 xz-utils >/dev/null
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -O b.tar.xz
+          tar -xf b.tar.xz && echo "$PWD/blender-4.2.3-linux-x64" >> $GITHUB_PATH
+      - name: Build scene
+        working-directory: scenes
+        run: blender -b -P ${{ inputs.part }}.py 2>&1 | tail -5; ls -la ${{ inputs.part }}.blend
+      - name: Render chunk
+        working-directory: scenes
+        run: |
+          mkdir -p out
+          time blender -b ${{ inputs.part }}.blend -P ../tools/render_chunk.py -- ${{ matrix.f0 }} ${{ matrix.f1 }} ${{ inputs.samples }} 2>&1 | grep -E "Fra:|Saved|Error|Traceback" | tail -5
+          ls out | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ inputs.part }}-${{ matrix.i }}
+          path: scenes/out/*.png
+          retention-days: 3
+          compression-level: 0
