@@ -1,0 +1,25 @@
+name: peek
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'render run id'}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect finished chunks
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir c; for n in $(gh api repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}/artifacts -q '.artifacts[].name' | grep '^chunk-'); do gh run download ${{ inputs.run_id }} -n $n -D c/$n || true; done
+          ls c
+          mkdir -p out
+          for d in $(ls c | sort -t- -k2 -n); do ffmpeg -y -loglevel error -i c/$d/c.mp4 -vf scale=1280:-2 -c:v libx264 -crf 24 -preset veryfast -pix_fmt yuv420p out/${d}.mp4; done
+          ls -la out
+          git config user.name gha; git config user.email gha@users.noreply.github.com
+          git checkout --orphan peek-tmp; git rm -rf -q . >/dev/null 2>&1 || true
+          cp out/*.mp4 . ; git add *.mp4; git commit -qm peek; git push origin HEAD:peek --force
