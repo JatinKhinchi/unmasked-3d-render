@@ -56,7 +56,7 @@ jobs:
           mkdir -p out
           time ../blender-4.2.3-linux-x64/blender -b ${{ inputs.part }}.blend -P ../tools/render_chunk.py -- ${{ matrix.f0 }} ${{ matrix.f1 }} ${{ inputs.samples }} 2>&1 | grep -E "Saved|Error|Traceback" | tail -3
           ls out | wc -l
-          ffmpeg -y -loglevel error -framerate 24 -start_number ${{ matrix.f0 }} -i out/f_%04d.png -c:v libx264 -preset medium -crf 15 -pix_fmt yuv420p c.mp4
+          ffmpeg -y -loglevel error -framerate 24 -start_number ${{ matrix.f0 }} -i out/f_%04d.png -vf "eq=contrast=1.1:saturation=1.22:gamma=0.96,vignette=PI/5,noise=alls=5:allf=t" -c:v libx264 -preset medium -crf 15 -pix_fmt yuv420p c.mp4
           ls -la c.mp4
       - uses: actions/upload-artifact@v4
         with: {name: "chunk-${{ matrix.i }}", path: scenes/c.mp4, retention-days: 2}

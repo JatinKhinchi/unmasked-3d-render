@@ -23,7 +23,7 @@ for i in range(34):
     pt=person((x,y0,0),R.choice(cols),h=R.uniform(1.6,1.86),rot=math.pi,suitcase=R.random()<0.55)
     walk(pt,tB0,tB1,(x,y0,0),(x+R.uniform(-2,2),y1,0))
 for i in range(10):
-    x=OX['B']+R.uniform(-9,9);y0=R.uniform(-6,4);y1=y0+R.uniform(22,30)
+    x=OX['B']+R.uniform(-9,9);y0=R.uniform(9,14);y1=y0+R.uniform(14,20)
     pt=person((x,y0,0),R.choice(cols),h=R.uniform(1.6,1.86),rot=0,suitcase=R.random()<0.5)
     walk(pt,tB0,tB1,(x,y0,0),(x,y1,0))
 # ---- Cooper walking to counter (C) ----
@@ -63,10 +63,16 @@ for i in range(3):
     cube((OX['G']+4.6+0.35*i,-9.3+0.1*i,0.12),(0.17,0.08,0.05),mat('cash',(0.25,0.5,0.28),0.55,emit=(0.2,0.6,0.25),es=0.35),rot=(0,0,0.5*i))
 # ---------- labels (parented to camera) ----------
 def label(txt,pos,f0,f1,size=0.2,col=(1,1,1),es=4.0):
-    size=min(size,0.20)*1.0
-    pos=(pos[0]*0,max(min(pos[1],-0.3),-0.62),-4.0)
+    size=min(size,0.17)
+    pos=(0,max(min(pos[1],-0.3),-0.62),-4.0)
     t=text(txt,pos,size,col,rot=(0,0,0),es=es,name='L%d'%f0);t.parent=cam;t.rotation_euler=(0,0,0)
-    kf(t,'scale',f0-1,(0,0,0));kf(t,'scale',f0+6,(1,1,1));kf(t,'scale',f1-6,(1,1,1));kf(t,'scale',f1,(0,0,0));return t
+    bpy.context.view_layer.update();w=max(t.dimensions.x,0.3)
+    bpy.ops.mesh.primitive_plane_add(location=(pos[0],pos[1]+size*0.12,pos[2]-0.02));p=bpy.context.object
+    p.scale=((w+0.16)/2,size*0.78,1);p.parent=cam;p.rotation_euler=(0,0,0);p.data.materials.append(mat('pill',(0.01,0.012,0.02),0.9))
+    for o in (t,p):
+        full=tuple(o.scale)
+        kf(o,'scale',f0-1,(0,0,0));kf(o,'scale',f0+6,full);kf(o,'scale',f1-6,full);kf(o,'scale',f1,(0,0,0))
+    return t
 bg=bpy.context.scene.world.node_tree.nodes['Background']
 def sky(f,col,st):
     bg.inputs[0].default_value=(*col,1);bg.inputs[1].default_value=st
@@ -77,13 +83,13 @@ def cut(f):  # make previous camera keys constant (hard cut)
     pass
 A0,A1=1,F(tt[2])
 # Shot A: crane down at airport
-aim(cam,(OX['A']-55,-60,32),(OX['A'],8,5),28,A0)
-aim(cam,(OX['A']-24,-24,3.2),(OX['A']+2,8,4.5),32,A1-1,fs=3.5)
+aim(cam,(OX['A']-50,-55,20),(OX['A'],8,3),30,A0)
+aim(cam,(OX['A']-22,-26,3.4),(OX['A']+2,8,3.2),34,A1-1,fs=3.5)
 label('24 NOVEMBER 1971',(0,-0.30,-1.6),F(1.2),F(tt[2]-0.3),0.12,(1,0.9,0.7))
 label('2:50 PM  |  PORTLAND, USA',(0,-0.47,-1.6),F(2.0),F(tt[2]-0.3),0.1,(1,0.55,0.3))
 # Shot B: terminal dolly through crowd
-aim(cam,(OX['B']+0.5,-4,1.55),(OX['B'],30,1.7),30,tB0)
-aim(cam,(OX['B']+1.5,18,1.6),(OX['B']-1,30,1.7),30,tB1-1)
+aim(cam,(OX['B']+0.5,-10,1.6),(OX['B'],30,1.7),28,tB0)
+aim(cam,(OX['B']+1.2,5,1.7),(OX['B']-1,30,1.7),30,tB1-1)
 # Shot C: counter
 C1=F(tt[3]);C2=F(tt[4]);C3=F(tt[5]);C4=F(tt[6])
 aim(cam,(OX['C']-3.2,-1.5,1.9),(OX['C']+0.2,8,1.4),30,C1)
@@ -148,7 +154,14 @@ for ad in (cam.animation_data,cam.data.animation_data):
         for fc in _fcs(ad.action):
             for kp in fc.keyframe_points:
                 if int(round(kp.co[0])) in CUTS: kp.interpolation='CONSTANT'
+import bpy as _b
+def _look():
+    v=_b.context.scene.view_settings
+    for l in ('AgX - High Contrast','High Contrast'):
+        try: v.look=l;break
+        except Exception: pass
 setup_render(res=(960,540) if PREVIEW else (1920,1080),samples=16 if PREVIEW else 64,engine='EEVEE',frames=(1,F(tt[12])))
 bpy.context.scene.render.filepath='/tmp/f_'
+_look()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'part01.blend'))
 print('SAVED frames',F(tt[12]))

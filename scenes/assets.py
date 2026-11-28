@@ -35,7 +35,7 @@ def terminal_ext(ox=0):
     cube((ox,8.6,5.5),(31,0.15,3),glass)
     cube((ox,8,11.2),(34,10,0.4),mat('trm2',(0.3,0.3,0.32),0.6))
     cube((ox+20,4,2.5),(0.6,0.6,2.5),mat('pl',(0.7,0.7,0.7),0.5))
-    t=text('PORTLAND  AIRPORT',(ox,8.2,12.8),2.4,(1,0.9,0.7),es=1.5,name='ap')
+    t=text('PORTLAND  AIRPORT',(ox,8.0,12.4),1.3,(1,0.9,0.7),es=1.2,name='ap')
     cols=[(0.6,0.12,0.1),(0.12,0.3,0.45),(0.9,0.85,0.7),(0.25,0.4,0.2),(0.55,0.4,0.15)]
     for i in range(14):
         x=ox-28+i*4.4+R.uniform(-.6,.6);c=R.choice(cols);y=R.choice([-3,-6,-9])
