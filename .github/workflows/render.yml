@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Blender
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 xz-utils >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 xz-utils ffmpeg >/dev/null
           wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -O b.tar.xz
           tar -xf b.tar.xz
       - name: Build scene
@@ -47,7 +47,7 @@ jobs:
         with: {name: blend, path: scenes}
       - name: Blender
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 xz-utils >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 xz-utils ffmpeg >/dev/null
           wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -O b.tar.xz
           tar -xf b.tar.xz
       - name: Render chunk
@@ -69,6 +69,7 @@ jobs:
         with: {pattern: "chunk-*", path: chunks}
       - name: Join and push
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           ls chunks | sort -t- -k2 -n | while read d; do echo "file 'chunks/$d/c.mp4'"; done > list.txt
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy ${{ inputs.part }}_${{ inputs.f_start }}-${{ inputs.f_end }}.mp4
           ls -la *.mp4
