@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q faster-whisper && sudo apt-get install -y -qq ffmpeg >/dev/null && python3 tools_asr.py
+      - run: pip install -q faster-whisper && python3 tools_asr.py
       - run: |
           git config user.name gha; git config user.email g@x.io
           git checkout --orphan asrout; git rm -rf -q . ; git checkout HEAD@{0} 2>/dev/null; true
