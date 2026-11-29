@@ -39,10 +39,10 @@ for i in range(6):
 area((OX['D']-40,-60,28),(math.radians(55),0,math.radians(-30)),30000,50,(1,0.6,0.35));area((OX['D']+50,50,25),(math.radians(120),0,math.radians(140)),18000,40,(0.55,0.7,1))
 # ---- E flight: night, clouds ----
 plE,stE=plane727((OX['E'],0,0),(0,0,0))
-cl=mat('cloud',(0.1,0.13,0.2),0.9)
+cl=mat('cloud',(0.30,0.36,0.52),0.95)
 cl_objs=[]
-for i in range(70):
-    o=sph((OX['E']+R.uniform(-130,130),R.uniform(-60,200),R.uniform(-60,-30)),(R.uniform(14,30),R.uniform(14,30),R.uniform(10,20)),cl);cl_objs.append(o)
+for i in range(160):
+    o=sph((OX['E']+R.uniform(-150,150),R.uniform(-80,220),R.uniform(-75,-38)),(R.uniform(5,12),R.uniform(5,12),R.uniform(1.5,3.5)),cl);cl_objs.append(o)
 area((OX['E']-20,0,60),(0,0,0),160000,80,(0.5,0.65,1.0))
 spot((OX['E']+9,-60,14),(math.radians(80),0,math.radians(-20)),12000,math.radians(55),(1,0.6,0.4))
 # jumper
@@ -53,8 +53,8 @@ print('E done',time.time()-T0,flush=True)
 forest(OX['F'])
 beams=[]
 for k in range(3):
-    s=spot((OX['F']-30+k*30,-20,3),(math.radians(70),0,0),4e5,math.radians(12),(1,0.95,0.8),0.2);beams.append(s)
-area((OX['F'],0,80),(0,0,0),120000,200,(0.35,0.5,0.9))
+    s=spot((OX['F']-30+k*30,-20,3),(math.radians(70),0,0),2.5e5,math.radians(18),(1,0.95,0.8),0.5);beams.append(s)
+area((OX['F'],0,80),(0,0,0),420000,200,(0.4,0.55,1.0))
 # ---- G river ----
 river(OX['G'])
 area((OX['G']+30,-60,25),(math.radians(70),0,math.radians(30)),50000,50,(1,0.62,0.35));area((OX['G'],0,60),(0,0,0),12000,200,(0.5,0.6,0.8))
@@ -62,17 +62,9 @@ boy=person((OX['G']+4,-8,0),(0.7,0.2,0.1),h=1.25,rot=math.radians(200))
 for i in range(3):
     cube((OX['G']+4.6+0.35*i,-9.3+0.1*i,0.12),(0.17,0.08,0.05),mat('cash',(0.25,0.5,0.28),0.55,emit=(0.2,0.6,0.25),es=0.35),rot=(0,0,0.5*i))
 # ---------- labels (parented to camera) ----------
+LABELS=[]
 def label(txt,pos,f0,f1,size=0.2,col=(1,1,1),es=4.0):
-    size=min(size,0.17)
-    pos=(0,max(min(pos[1],-0.3),-0.62),-4.0)
-    t=text(txt,pos,size,col,rot=(0,0,0),es=es,name='L%d'%f0);t.parent=cam;t.rotation_euler=(0,0,0)
-    bpy.context.view_layer.update();w=max(t.dimensions.x,0.3)
-    bpy.ops.mesh.primitive_plane_add(location=(pos[0],pos[1]+size*0.12,pos[2]-0.02));p=bpy.context.object
-    p.scale=((w+0.16)/2,size*0.78,1);p.parent=cam;p.rotation_euler=(0,0,0);p.data.materials.append(mat('pill',(0.01,0.012,0.02),0.9))
-    for o in (t,p):
-        full=tuple(o.scale)
-        kf(o,'scale',f0-1,(0,0,0));kf(o,'scale',f0+6,full);kf(o,'scale',f1-6,full);kf(o,'scale',f1,(0,0,0))
-    return t
+    LABELS.append((txt,f0,f1))   # text is added in post as a flat 2D overlay (not 3D)
 bg=bpy.context.scene.world.node_tree.nodes['Background']
 def sky(f,col,st):
     bg.inputs[0].default_value=(*col,1);bg.inputs[1].default_value=st
@@ -165,3 +157,4 @@ bpy.context.scene.render.filepath='/tmp/f_'
 _look()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'part01.blend'))
 print('SAVED frames',F(tt[12]))
+import json;json.dump(LABELS,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'labels_part01.json'),'w'))

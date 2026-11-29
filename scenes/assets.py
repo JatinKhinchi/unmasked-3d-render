@@ -86,7 +86,7 @@ def cooper(loc,rot=0,name='cooper'):
     case=cube((-0.4,-0.05,0.78),(0.17,0.05,0.12),mat('case',(0.12,0.07,0.04),0.4),parent=root)
     return root,legL,legR,aL,aR,case
 def forest(ox,n=200,size=140):
-    ground=mat('fg',(0.03,0.07,0.04),0.95);trunk=mat('tr',(0.08,0.05,0.03),0.9);leaf=mat('lf',(0.03,0.13,0.05),0.9)
+    ground=mat('fg',(0.07,0.12,0.07),0.95);trunk=mat('tr',(0.12,0.08,0.05),0.9);leaf=mat('lf',(0.05,0.22,0.09),0.9)
     cube((ox,0,-0.2),(size,size,0.2),ground,bevel=0)
     for i in range(n):
         x=ox+R.uniform(-size*0.95,size*0.95);y=R.uniform(-size*0.95,size*0.95);h=R.uniform(10,22)
