@@ -30,8 +30,8 @@ jobs:
           fc=";".join(v+a+[cat])
           fc+=";[vc]split[b][f]"
           fc+=";[b]scale=-2:1920,crop=1080:1920,boxblur=40:5,eq=brightness=-0.08:saturation=1.15[bg]"
-          fc+=";[f]crop=1080:1080:420:0[fg]"
-          fc+=";[bg][fg]overlay=0:420[m]"
+          fc+=";[f]crop=1440:1080:240:0,scale=1080:810[fg]"
+          fc+=f";[bg][fg]overlay=0:555:enable='lt(t,{l0:.2f})'[m]"
           fc+=f";[m]drawtext=fontfile=assets/Inter-Black.otf:text='D.B. COOPER':fontsize=112:fontcolor=0xff4a2b:borderw=8:bordercolor=black:x=(w-text_w)/2:y=170:enable='lt(t,{l0:.2f})'"
           fc+=f",drawtext=fontfile=assets/Inter-Black.otf:text='24 NOVEMBER 1971':fontsize=56:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=300:enable='lt(t,{l0:.2f})'"
           fc+=f",drawtext=fontfile=assets/Inter-Black.otf:text='FULL VIDEO ON UNMASKED':fontsize=50:fontcolor=0xffd21f:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1560:enable='lt(t,{l0:.2f})'[t]"
