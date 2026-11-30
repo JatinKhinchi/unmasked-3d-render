@@ -1,0 +1,53 @@
+name: full
+on:
+  workflow_dispatch:
+    inputs:
+      chunks: {default: '20'}
+      tag: {default: 'db-cooper-v1'}
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: "${{ steps.m.outputs.matrix }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json,math
+          T=33045;C=int("${{ inputs.chunks }}");n=math.ceil(T/C)
+          print("matrix="+json.dumps({"include":[{"i":i,"a":i*n,"b":min(T,(i+1)*n)} for i in range(C) if i*n<T]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin ffmpeg fonts-inter >/dev/null
+          pip install -q numpy opencv-python-headless pillow scipy
+      - name: Render
+        working-directory: fx2d
+        run: RW=1920 RH=1080 python3 render_full.py --i0 ${{ matrix.a }} --i1 ${{ matrix.b }} --out ../c.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "c-${{ matrix.i }}", path: c.mp4, retention-days: 3, compression-level: 0}
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "c-*", path: chunks}
+      - name: Join, add audio, release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls chunks | sort -t- -k2 -n | while read d; do echo "file 'chunks/$d/c.mp4'"; done > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i fx2d/final_audio.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart DB_Cooper_2D_1080p.mp4
+          ls -la DB_Cooper_2D_1080p.mp4; ffprobe -v error -show_entries format=duration -of csv=p=0 DB_Cooper_2D_1080p.mp4
+          gh release create ${{ inputs.tag }} DB_Cooper_2D_1080p.mp4 --repo ${{ github.repository }} --title "DB Cooper 2D 1080p" --notes "Full video 1920x1080 24fps with voiceover+BGM+SFX"
