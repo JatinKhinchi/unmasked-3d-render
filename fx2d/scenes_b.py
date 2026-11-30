@@ -9,7 +9,11 @@ def cam_v(v,u,cx=960,cy=540,dx=240,z0=1.0,dz=0.14):
 def bg(fr,img,cam,d,cx,wy,extra=1.0,alpha=1.0,add=False,wx=None):
     w=img.shape[1]
     place(fr,img,(cx*d-w*extra/2) if wx is None else wx,wy,d,cam,extra=extra,alpha=alpha,add=add)
+_GC={}
 def grad(name,stops,w=64,h=1080,vertical=True):
+    if name in _GC:return _GC[name]
+    _GC[name]=_grad(name,stops,w,h,vertical);return _GC[name]
+def _grad(name,stops,w=64,h=1080,vertical=True):
     s="".join(f'<stop offset="{o}" stop-color="{c}"/>' for o,c in stops)
     return L(name,f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><defs><linearGradient id="g" x1="0" y1="0" x2="{0 if vertical else 1}" y2="{1 if vertical else 0}">{s}</linearGradient></defs><rect width="{w}" height="{h}" fill="url(#g)"/></svg>',w,h)
 def full(fr,img):

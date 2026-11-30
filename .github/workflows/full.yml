@@ -30,7 +30,7 @@ jobs:
       - name: Deps
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin ffmpeg fonts-inter >/dev/null
-          pip install -q numpy opencv-python-headless pillow scipy
+          pip install -q numpy opencv-python-headless pillow scipy rapidfuzz
       - name: Render
         working-directory: fx2d
         run: RW=1920 RH=1080 python3 render_full.py --i0 ${{ matrix.a }} --i1 ${{ matrix.b }} --out ../c.mp4
@@ -50,4 +50,5 @@ jobs:
           ls chunks | sort -t- -k2 -n | while read d; do echo "file 'chunks/$d/c.mp4'"; done > list.txt
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i fx2d/final_audio.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart DB_Cooper_2D_1080p.mp4
           ls -la DB_Cooper_2D_1080p.mp4; ffprobe -v error -show_entries format=duration -of csv=p=0 DB_Cooper_2D_1080p.mp4
+          gh release delete ${{ inputs.tag }} --repo ${{ github.repository }} --yes --cleanup-tag 2>/dev/null || true
           gh release create ${{ inputs.tag }} DB_Cooper_2D_1080p.mp4 --repo ${{ github.repository }} --title "DB Cooper 2D 1080p" --notes "Full video 1920x1080 24fps with voiceover+BGM+SFX"
