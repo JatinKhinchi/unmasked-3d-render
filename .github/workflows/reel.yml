@@ -29,19 +29,19 @@ jobs:
           print("TOTAL",t,"logo",l0,l1)
           fc=";".join(v+a+[cat])
           fc+=";[vc]split[b][f]"
-          fc+=";[b]scale=-2:1920,crop=1080:1920,boxblur=40:5,eq=brightness=-0.28:saturation=1.1[bg]"
+          fc+=";[b]scale=-2:1920,crop=1080:1920,boxblur=40:5,eq=brightness=-0.08:saturation=1.15[bg]"
           fc+=";[f]crop=1080:1080:420:0[fg]"
           fc+=";[bg][fg]overlay=0:420[m]"
           fc+=f";[m]drawtext=fontfile=assets/Inter-Black.otf:text='D.B. COOPER':fontsize=112:fontcolor=0xff4a2b:borderw=8:bordercolor=black:x=(w-text_w)/2:y=170:enable='lt(t,{l0:.2f})'"
           fc+=f",drawtext=fontfile=assets/Inter-Black.otf:text='24 NOVEMBER 1971':fontsize=56:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=300:enable='lt(t,{l0:.2f})'"
           fc+=f",drawtext=fontfile=assets/Inter-Black.otf:text='FULL VIDEO ON UNMASKED':fontsize=50:fontcolor=0xffd21f:borderw=6:bordercolor=black:x=(w-text_w)/2:y=1560:enable='lt(t,{l0:.2f})'[t]"
-          fc+=f";movie=assets/unmasked_logo.png,format=rgba,scale=860:860,fade=t=in:st=0:d=0.35:alpha=1,setpts=PTS+{l0:.2f}/TB[lg]"
+          fc+=f";[1:v]scale=860:860,format=rgba,fade=t=in:st={l0:.2f}:d=0.35:alpha=1[lg]"
           fc+=f";[t][lg]overlay=(W-w)/2:(H-h)/2:enable='between(t,{l0:.2f},{l1:.2f})'[vout]"
           open("fc.txt","w").write(fc)
           open("total.txt","w").write(str(t))
           P
-          ffmpeg -y -loglevel error -i DB_Cooper_2D_1080p.mp4 -filter_complex_script fc.txt -map "[vout]" -map "[ac]" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t 59.5 DB_Cooper_Reel_9x16.mp4
+          ffmpeg -y -loglevel error -i DB_Cooper_2D_1080p.mp4 -loop 1 -t 62 -i assets/unmasked_logo.png -filter_complex_script fc.txt -map "[vout]" -map "[ac]" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t 59.5 DB_Cooper_Reel_9x16.mp4
           ls -la DB_Cooper_Reel_9x16.mp4; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of csv=p=0 DB_Cooper_Reel_9x16.mp4
-          ffmpeg -y -loglevel error -ss 5 -i DB_Cooper_Reel_9x16.mp4 -frames:v 1 f1.png; ffmpeg -y -loglevel error -ss 50 -i DB_Cooper_Reel_9x16.mp4 -frames:v 1 f2.png
+          ffmpeg -y -loglevel error -i DB_Cooper_Reel_9x16.mp4 -vf 'fps=1/4,scale=270:480,tile=7x2' -frames:v 1 f1.png; ffmpeg -y -loglevel error -ss 49 -i DB_Cooper_Reel_9x16.mp4 -frames:v 1 f2.png
           gh release delete ${{ inputs.tag }} --repo ${{ github.repository }} --yes --cleanup-tag 2>/dev/null || true
           gh release create ${{ inputs.tag }} DB_Cooper_Reel_9x16.mp4 f1.png f2.png --repo ${{ github.repository }} --title "DB Cooper Reel 9x16" --notes "60s Short"
