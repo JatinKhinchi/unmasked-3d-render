@@ -65,7 +65,7 @@ def suspects(t,d,P=None):
     card=lambda c:L('rcard'+c,f'<svg xmlns="http://www.w3.org/2000/svg" width="250" height="330"><rect width="250" height="330" rx="10" fill="#efe9d6"/><rect x="20" y="20" width="210" height="190" fill="#8a8a96"/><circle cx="125" cy="90" r="40" fill="#3a3a48"/><path d="M45 210 Q125 120 205 210Z" fill="#3a3a48"/><rect x="26" y="236" width="150" height="14" fill="#555"/><rect x="26" y="264" width="110" height="12" fill="#888"/><rect x="26" y="292" width="170" height="10" fill="#aaa"/><circle cx="214" cy="36" r="12" fill="{c}"/></svg>',250,330)
     for r in range(6):
         for c in range(4):
-            idx=r*4+c;t0=0.04*idx;k=backout((t-t0)/0.3) if t>=t0 else 0
+            idx=r*4+c;t0=0.015*idx;k=backout((t-t0)/0.3) if t>=t0 else 0
             fl=abs(math.cos(min(1,max(0,(t-t0)/0.5))*3.14))
             put(fr,card(['#c8281e','#2a5aff','#e6a822','#3aaa5a'][idx%4]),-420+c*285,-620+r*360,1.0,cam,k,0,1)
     cnt=int(lerp(0,800,ease(min(1,t/(d*0.85)))))
@@ -143,7 +143,7 @@ def likebell(t,d,P=None):
         put(fr,textimg('LIKE',120,(255,255,255)),0,300,1.0,C0,k)
     else:
         t2=t-d*0.52;k=backout(t2/0.3);rot=math.sin(t2*22)*14*max(0,1-t2/1.0)
-        put(fr,bell,0,-200,1.0,C0,1.5*k,rot,1,(230,60))
+        put(fr,bell,0,-200-255*k,1.0,C0,1.5*k,rot,1,(230,60))
         put(fr,textimg('SUBSCRIBE',110,(255,255,255)),0,300,1.0,C0,k)
     return fr
 # ---------- animated logo reveal ----------

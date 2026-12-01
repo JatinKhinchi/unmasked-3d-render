@@ -54,7 +54,7 @@ def mapxy(lo,la):
 def route_map(t,d,P=None):
     fr=np.zeros((H,W,3),np.float32);u=U(t,d);im,_=pmap()
     pa=mapxy(-122.68,45.59);pb=mapxy(-122.30,47.45)
-    cam=Cam(lerp(pa[0],pb[0],ease(u))*0.0,lerp(pa[1]+30,pb[1]-20,ease(u)),lerp(2.5,2.1,u))
+    cam=Cam((pa[0]+pb[0])/2,(pa[1]+pb[1])/2+lerp(40,-40,ease(u)),lerp(2.0,2.35,ease(u)))
     fr[:]=np.array([14,56,100],np.float32)
     put(fr,im,0,0,1.0,cam,1.0)
     # route line
