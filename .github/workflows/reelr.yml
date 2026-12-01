@@ -1,0 +1,43 @@
+name: reelr
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {default: 'db-cooper-reel-v2'}
+permissions: {contents: write}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin ffmpeg fonts-inter >/dev/null
+          pip install -q numpy opencv-python-headless pillow scipy
+      - name: Render
+        working-directory: reelfx/reel
+        run: |
+          N=1525;C=10;n=$(( (N+C-1)/C ));a=$(( ${{ matrix.i }}*n ));b=$(( a+n ))
+          python3 render.py --i0 $a --i1 $b --out ../../c.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "c-${{ matrix.i }}", path: c.mp4, retention-days: 2, compression-level: 0}
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "c-*", path: chunks}
+      - name: Join, audio, release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls chunks | sort -t- -k2 -n | while read d; do echo "file 'chunks/$d/c.mp4'"; done > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i reelfx/reel_audio.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart DB_Cooper_Reel_9x16_v2.mp4
+          ls -la DB_Cooper_Reel_9x16_v2.mp4; ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of csv=p=0 DB_Cooper_Reel_9x16_v2.mp4
+          ffmpeg -y -loglevel error -i DB_Cooper_Reel_9x16_v2.mp4 -vf 'fps=1/2.2,scale=216:384,tile=7x5' -frames:v 1 sheet.jpg
+          gh release delete ${{ inputs.tag }} --repo ${{ github.repository }} --yes --cleanup-tag 2>/dev/null || true
+          gh release create ${{ inputs.tag }} DB_Cooper_Reel_9x16_v2.mp4 sheet.jpg --repo ${{ github.repository }} --title "DB Cooper Reel v2 (native 9:16)" --notes "Native 9:16 reel"
