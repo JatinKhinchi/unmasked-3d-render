@@ -1,0 +1,17 @@
+name: asr25
+on: workflow_dispatch
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [S_1, S_2, S_3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q faster-whisper && python3 asr25.py vo25/${{ matrix.part }}.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asr-${{ matrix.part }}
+          path: ${{ matrix.part }}.json
