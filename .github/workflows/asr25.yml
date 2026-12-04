@@ -1,5 +1,6 @@
 name: asr25
 on: workflow_dispatch
+permissions: {contents: write}
 jobs:
   asr:
     runs-on: ubuntu-latest
@@ -11,7 +12,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q faster-whisper && python3 asr25.py vo25/${{ matrix.part }}.mp3
-      - uses: actions/upload-artifact@v4
-        with:
-          name: asr-${{ matrix.part }}
-          path: ${{ matrix.part }}.json
+      - run: |
+          mkdir /tmp/o && cp ${{ matrix.part }}.json /tmp/o/ && cd /tmp/o && git init -q && git checkout -q -b out-asr25-${{ matrix.part }} && git add . && git -c user.name=gha -c user.email=g@x.io commit -qm asr && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out-asr25-${{ matrix.part }}
