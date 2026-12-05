@@ -233,3 +233,15 @@ def bg_map(c,t,lt,v,dur=3.0,c0=(69.5,31.5,10.6),pins=(),pts=None,c1=None):
             c.save();c.translate(x,y);c.scale(S(k),S(k));poly(c,[(0,0),(-18,-44),(18,-44)]);fs(c,hexc('e8382c'));c.arc(0,-50,22,0,6.3);fs(c,hexc('e8382c'));c.arc(0,-50,8,0,6.3);fs(c,hexc('ffffff'),2);c.restore()
             c.save();c.translate(x+30,y-92);c.scale(S(k),S(k));rrect(c,-10,-22,len(nm)*20+30,44,12);fs(c,(1,1,1,1),3);text_c(c,nm,len(nm)*10+5,10,30,LINE);c.restore()
 BG['map']=bg_map
+
+def bg_hole(c,t,lt,v):
+    bg_camp(c,t,lt,v);rain(c,t,160,0.4)
+    c.save();c.translate(1050,700);c.scale(1,0.7);c.arc(0,0,48,0,6.3);c.restore();c.set_source_rgba(0.02,0.02,0.04,1);c.fill_preserve();stroke(c,4)
+def bg_refugees(c,t,lt,v):
+    bg_trail(c,t,lt,v+2)
+BG['hole']=bg_hole;BG['refugees']=bg_refugees
+GRADE=True
+def bg_portrait(c,t,lt,v):
+    m=MOODS[['dusk','gold','night'][v%3]];sky(c,m);sun(c,1300-(v*210)%700,380,110,m,v%3==2)
+    ridge(c,880,m['far'],300,v+21,t*2);ridge(c,960,m['near'],200,v+23,t*4);ground(c,'4a3a3a',960)
+BG['portrait']=bg_portrait

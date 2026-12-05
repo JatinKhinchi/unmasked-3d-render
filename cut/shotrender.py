@@ -1,12 +1,20 @@
 import json,os,sys,subprocess
 from scenes import *
+def compass(c,t,t0,x,y,s):
+    if t<t0:return
+    k=pop(t,t0)*s;c.save();c.translate(x,y);c.scale(S(k),S(k));c.arc(0,0,64,0,6.3);fs(c,hexc('b08a3a'));c.arc(0,0,52,0,6.3);fs(c,hexc('f1e6c8'),2.5)
+    for a in range(0,360,45):
+        r=math.radians(a);c.move_to(44*math.sin(r),-44*math.cos(r));c.line_to(52*math.sin(r),-52*math.cos(r));stroke(c,2.5)
+    n=math.sin(t*1.7)*0.35;c.save();c.rotate(n);poly(c,[(0,-44),(9,0),(-9,0)]);fs(c,hexc('c83a2a'),2);poly(c,[(0,44),(9,0),(-9,0)]);fs(c,hexc('4a4a50'),2);c.restore();c.arc(0,0,5,0,6.3);fs(c,hexc('2a2a2e'),2);c.restore()
 def make_ov(sp):
     k=sp[0]
     def f(c,lt):
         if k=='tag':tag(c,lt,sp[1],sp[2],sp[3],sp[4],sp[5] if len(sp)>5 else None)
         elif k=='big':bigword(c,lt,sp[1],sp[2],sp[3],sp[4],sp[5] if len(sp)>5 else 84,tuple(sp[6]) if len(sp)>6 else (1,1,1),t1=sp[7] if len(sp)>7 else None)
         elif k=='stamp':stamp(c,lt,sp[1],sp[2],sp[3],sp[4])
-        elif k=='icon':icon(c,lt,sp[1],sp[2],sp[3],sp[4],sp[5] if len(sp)>5 else 1.6)
+        elif k=='icon':
+            if sp[4]=='compass':compass(c,lt,sp[1],sp[2],sp[3],sp[5] if len(sp)>5 else 2.5)
+            else:icon(c,lt,sp[1],sp[2],sp[3],sp[4],sp[5] if len(sp)>5 else 1.6)
         elif k=='count':counter(c,lt,sp[1],sp[2],sp[3],sp[4],sp[5],sp[6],prefix=sp[7] if len(sp)>7 else '',size=sp[8] if len(sp)>8 else 110)
         elif k=='cap':caption(c,lt,sp[1],sp[2],sp[3],y=sp[4] if len(sp)>4 else 960)
     return f
@@ -27,6 +35,13 @@ class Shot:
         c.save();cam(0.85)
         for o in s.ov:o(c,lt)
         c.restore()
+import numpy as np
+def grade(surf):
+    a=np.frombuffer(surf.get_data(),np.uint8).reshape(H,W,4).astype(np.float32)
+    g=a[...,:3].mean(2,keepdims=True);a[...,:3]=a[...,:3]*0.84+g*0.16
+    a[...,0]*=0.88;a[...,1]*=0.96;a[...,2]*=1.05
+    yy=np.linspace(0,1,H,dtype=np.float32)[:,None,None];a[...,:3]+=yy*10*np.array([0.2,0.5,1.0],np.float32)
+    np.clip(a,0,255,out=a);return a.astype(np.uint8)
 def frame(shots,t,T):
     surf=cairo.ImageSurface(cairo.FORMAT_RGB24,W,H);c=cairo.Context(surf)
     sh=next((s for s in shots if s.t0<=t<s.t1),shots[-1]);sh.render(c,t)
@@ -45,11 +60,11 @@ if __name__=='__main__':
         from PIL import Image
         ts=[float(x) for x in a.qc.split(',')];ims=[]
         for t in ts:
-            frame(shots,t,T).write_to_png('/tmp/q.png');ims.append(Image.open('/tmp/q.png').resize((480,270)))
+            ims.append(Image.fromarray(grade(frame(shots,t,T))[...,[2,1,0]]).resize((480,270)))
         cols=4;rows=(len(ims)+cols-1)//cols;sh=Image.new('RGB',(cols*480,rows*270))
         for i,im in enumerate(ims):sh.paste(im,((i%cols)*480,(i//cols)*270))
         sh.save('/tmp/cq.jpg',quality=85);sys.exit()
     n0=int(a.t0*FPS);n1=min(int(a.t1*FPS),int(T*FPS))
     p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p',a.out],stdin=subprocess.PIPE)
-    for i in range(n0,n1):p.stdin.write(bytes(frame(shots,i/FPS,T).get_data()))
+    for i in range(n0,n1):p.stdin.write(grade(frame(shots,i/FPS,T)).tobytes())
     p.stdin.close();p.wait()

@@ -52,7 +52,9 @@ def chars_for(sc,v,who,ex):
     if sc=='celeb':return [mk(pi(i),620+i*340,1.25,pose='wave',expr='happy',flip=i==2) for i in range(3)]
     if sc=='bazaar':return [mk('villager' if i==0 else pi(i),600+i*340,1.0,y=1000,walk=True,dx=10,expr=ex) for i in range(3)]
     if sc=='airfield':return [mk(pi(0),1500-(v%3)*500,1.0,y=1030)]
-    if sc=='office':return []
+    if sc=='hole':return [mk(pi(i),500+i*160,0.62,y=905,walk=True,dx=34,expr='worried',pose='idle') for i in range(3)]
+    if sc=='refugees':return [mk('villager' if i%2==0 else 'indian',300+i*230,0.8,y=930+(i%3)*30,walk=True,dx=24+(i%3)*4,expr='sad',pose='idle') for i in range(7)]
+    if sc=='portrait':return [mk(pi(0),960,1.5,pose='hips',expr='neutral')]
     return []
 CAMS=[([1.0,1.12],[960,600],1),([1.35,1.2],[640,620],1),([1.35,1.2],[1280,620],1),([1.15,1.5],[960,640],0),([1.6,1.25],[960,700],0),([1.2,1.2],[700,600],1),([1.2,1.2],[1260,600],1),([1.3,1.0],[960,640],1)]
 def build():
