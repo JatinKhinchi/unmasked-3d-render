@@ -69,6 +69,7 @@ def sent_times(P):
         j=i
         while j+1<len(ts) and ts[j+1]-ts[j]<L[j]/14.7*0.4:j+=1
         if j>i:
+            while i>0 and (ts[i]-ts[i-1])>1.8*L[i-1]/14.7+2:i-=1
             e=ts[j+1] if j+1<len(ts) else TOTAL;tot=sum(L[i:j+1]);acc=0
             for k in range(i,j+1):ts[k]=ts[i]+(e-ts[i])*acc/tot;acc+=L[k]
         i=j+1

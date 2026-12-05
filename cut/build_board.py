@@ -3,6 +3,10 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE+'/../film
 import story,story2
 from build_cut import chars_for,CAMS,PIL,NAMES,PLACES
 from board_cut import BOARD
+from board_p2 import BOARD2
+from board_p3 import BOARD3
+from board_p4 import BOARD4
+BOARD.update(BOARD2);BOARD.update(BOARD3);BOARD.update(BOARD4)
 W,H=1920,1080;TOTAL=story.TOTAL
 NM={'parulkar':'DILIP PARULKAR','grewal':'M. S. GREWAL','harish':'HARISH SINHJI'}
 PL={q[1]:q for q in PLACES}
