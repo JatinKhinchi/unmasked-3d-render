@@ -9,7 +9,9 @@ def asr_words():
     out=[]
     for n in (1,2,3):
         for sg in json.load(open(f'{ROOT}/asr/S_{n}.json')):
-            for a,b,w in sg['w']:out.append((a+OFF[n-1],b+OFF[n-1],w.strip()))
+            for a,b,w in sg['w']:
+                if b-a>2.0:b=a+0.5
+                out.append((a+OFF[n-1],b+OFF[n-1],w.strip()))
     return out
 def charmap(P):
     # skeleton of full script with (para, charidx-in-para-NFC-agnostic via NFD index)
