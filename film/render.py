@@ -1,15 +1,25 @@
 import sys,json,os,argparse,subprocess,bisect,numpy as np,cv2
 from kits1 import *
-import kits2,kits3,kits4
+import kits2,kits3,kits4,maps2
 import eng
 ap=argparse.ArgumentParser();ap.add_argument('--tl',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','timeline.json'))
 ap.add_argument('--t0',type=float,default=0);ap.add_argument('--t1',type=float,default=1e9);ap.add_argument('--out',required=True);ap.add_argument('--crf',default='22')
 a=ap.parse_args()
 TL=json.load(open(a.tl));SH=TL['shots'];ST=[s['t'] for s in SH]
 FADE=0.12
+TEXTK={'date_card','numcard','portrait','calendar_flip','map_route','dots_grid'}
+CAMS=[(1.0,1.1,.5,.5,.5,.5,0),(1.4,1.25,.4,.6,.4,.6,0),(1.4,1.25,.6,.6,.6,.6,0),(1.2,1.55,.5,.6,.5,.6,0),(1.65,1.25,.5,.62,.5,.62,1),(1.15,1.15,.4,.55,.6,.55,1),(1.4,1.4,.62,.6,.38,.6,0),(1.3,1.0,.45,.6,.45,.6,1)]
+def cam(fr,s,t):
+    z0,z1,x0,y0,x1,y1,fl=CAMS[s.get('cam',0)%len(CAMS)]
+    u=min(1,max(0,(t-s['t'])/s['d']));z=z0+(z1-z0)*u;cx=x0+(x1-x0)*u;cy=y0+(y1-y0)*u
+    if fl:fr=fr[:,::-1]
+    w=W/z;h=H/z;ox=min(max(cx*W-w/2,0),W-w);oy=min(max(cy*H-h/2,0),H-h)
+    M=np.array([[z,0,-ox*z],[0,z,-oy*z]],np.float32)
+    return cv2.warpAffine(np.ascontiguousarray(fr),M,(W,H),flags=cv2.INTER_LINEAR)
 def shot_frame(s,t):
-    p=dict(seed=1);p.update(s['p']);fr=KITS[s['kit']](min(max(t-s['t'],0),s['d']),s['d'],p)
-    return np.clip(fr,0,255).astype(np.float32)
+    p=dict(seed=1);p.update(s['p']);fr=np.clip(KITS[s['kit']](min(max(t-s['t'],0),s['d']),s['d'],p),0,255).astype(np.float32)
+    if s['kit'] not in TEXTK:fr=cam(fr,s,t)
+    return fr
 def ovl(fr,t):
     for o in TL['ovl']:
         if o['t']-0.05<=t<=o['t']+3.0:

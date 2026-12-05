@@ -135,6 +135,11 @@ def build():
                 shots.append(dict(kit=k,p=pp,t=round(a+(b-a)*q/m,3),d=round((b-a)/m,3),pi=pn-1))
             prev=k
         if ov and not any(b[0] in('date_card','calendar_flip') for b in beats):ovls.append(dict(t=round(t0+0.3,2),txt=ov,kind='d'))
+    c=0;pc=-1
+    for sh in shots:
+        c=(c*5+3+len(sh['kit']))%8
+        if c==pc:c=(c+1)%8
+        sh['cam']=c;pc=c
     return dict(shots=shots,ovl=ovls)
 if __name__=='__main__':
     tl=build();json.dump(tl,open(f'{ROOT}/timeline.json','w'),ensure_ascii=False)
