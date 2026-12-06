@@ -148,6 +148,8 @@ def bg_dig(c,t,lt,v):
     # tool
     c.save();c.translate(cx+160,cy-20);c.rotate(-0.5+math.sin(t*6)*0.08);rrect(c,0,-6,300,12,4);fs(c,hexc('b8bcc4'),2.4);c.restore()
 def bg_plain(c,t,lt,v):
+    from look import halo,rays,clouds
+    m=MOODS[('dusk','gold','night','dusk','gold')[v%5]];hills(c,t,m,v+2,820);clouds(c,t,v);rays(c,t,W/2,H*0.45,10,0.07);halo(c,W/2,H*0.45,520,t,0.35);return
     pal=[('2e3a5a','0c1020'),('4a2028','12080a'),('2a4a3a','0a1810'),('3a2a4a','140c18'),('4a3a1e','120c06')][v%5];plain(c,*pal)
     for i in range(10):
         a=t*0.1+i*0.63;c.save();c.translate(W/2,H/2);c.rotate(a);c.rectangle(300,-4,900,8);c.set_source_rgba(1,1,1,0.04);c.fill();c.restore()
