@@ -1,0 +1,52 @@
+name: ffrender
+on:
+  workflow_dispatch:
+    inputs:
+      tmax: {default: '62.8'}
+      tag: {default: 'pilots-sample25'}
+      step: {default: '30'}
+permissions: {contents: write}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: "${{ steps.m.outputs.matrix }}"}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json,math
+          T=float("${{ inputs.tmax }}");S=float("${{ inputs.step }}");n=math.ceil(T/S)
+          print("matrix="+json.dumps({"include":[{"i":i,"a":i*S,"b":min(T,(i+1)*S)} for i in range(n)]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-cairo python3-numpy python3-pil ffmpeg fonts-inter >/dev/null
+      - name: Render
+        run: FONT=Inter python3 cut/ffrender.py --tl timeline_ff.json --t0 ${{ matrix.a }} --t1 ${{ matrix.b }} --out c.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "c-${{ matrix.i }}", path: c.mp4, retention-days: 3, compression-level: 0}
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "c-*", path: chunks}
+      - name: Join, add audio, release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls chunks | sort -t- -k2 -n | while read d; do echo "file 'chunks/$d/c.mp4'"; done > list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i vo25/cut_audio.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart Pilots_FF.mp4
+          ls -la Pilots_FF.mp4; ffprobe -v error -show_entries format=duration -of csv=p=0 Pilots_FF.mp4
+          gh release delete ${{ inputs.tag }} --repo ${{ github.repository }} --yes --cleanup-tag 2>/dev/null || true
+          gh release create ${{ inputs.tag }} Pilots_FF.mp4 --repo ${{ github.repository }} --title "Pilots Escape 1080p" --notes "Pilots escape 2D, VO+BGM"
