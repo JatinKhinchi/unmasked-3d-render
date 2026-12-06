@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Deps
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq python3-cairo python3-numpy ffmpeg fonts-inter >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-cairo python3-numpy python3-pil ffmpeg fonts-inter >/dev/null
       - name: Render
         run: FONT=Inter python3 cut/shotrender.py --tl timeline_cut.json --t0 ${{ matrix.a }} --t1 ${{ matrix.b }} --out c.mp4
       - uses: actions/upload-artifact@v4
